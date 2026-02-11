@@ -61,8 +61,9 @@ export async function transactionRoutes(fastify: FastifyInstance) {
 
         // Return the encrypted record
         return reply.status(201).send(encryptedRecord);
-      } catch (error) {
-        fastify.log.error(error);
+      } catch (error: unknown) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        fastify.log.error({ error: errorMessage }, 'Failed to encrypt transaction');
         return reply.status(500).send({
           error: 'Internal Server Error',
           message: 'Failed to encrypt transaction',
@@ -91,8 +92,9 @@ export async function transactionRoutes(fastify: FastifyInstance) {
         }
 
         return reply.status(200).send(record);
-      } catch (error) {
-        fastify.log.error(error);
+      } catch (error: unknown) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        fastify.log.error({ error: errorMessage }, 'Failed to retrieve transaction');
         return reply.status(500).send({
           error: 'Internal Server Error',
           message: 'Failed to retrieve transaction',
@@ -124,7 +126,7 @@ export async function transactionRoutes(fastify: FastifyInstance) {
         const decrypted = decryptTransaction(record);
 
         return reply.status(200).send(decrypted);
-      } catch (error) {
+      } catch (error: unknown) {
         if (error instanceof ValidationError) {
           return reply.status(400).send({
             error: 'Bad Request',
@@ -139,7 +141,8 @@ export async function transactionRoutes(fastify: FastifyInstance) {
           });
         }
 
-        fastify.log.error(error);
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        fastify.log.error({ error: errorMessage }, 'Failed to decrypt transaction');
         return reply.status(500).send({
           error: 'Internal Server Error',
           message: 'Failed to decrypt transaction',
@@ -159,8 +162,9 @@ export async function transactionRoutes(fastify: FastifyInstance) {
         count: records.length,
         transactions: records,
       });
-    } catch (error) {
-      fastify.log.error(error);
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      fastify.log.error({ error: errorMessage }, 'Failed to retrieve transactions');
       return reply.status(500).send({
         error: 'Internal Server Error',
         message: 'Failed to retrieve transactions',
